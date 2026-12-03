@@ -1,0 +1,120 @@
+{
+  "cases": 42,
+  "passLaneAndCategory": 34,
+  "accuracyLaneAndCategory": 0.81,
+  "passLane": 37,
+  "rulesOnlyPass": 29,
+  "aiAsked": 42,
+  "aiChangedTheResult": [
+    "T03",
+    "T06",
+    "T07",
+    "T08",
+    "T19",
+    "T42"
+  ],
+  "fixedByAi": [
+    "T03",
+    "T06",
+    "T08",
+    "T19",
+    "T42"
+  ],
+  "brokenByAi": [],
+  "wrong": 8,
+  "wrongButFlaggedForReview": 8,
+  "usageAfter": {
+    "calls": 67,
+    "ok": 67,
+    "errors": 0,
+    "skippedBudget": 0,
+    "skippedRateLimit": 0,
+    "accepted": 48,
+    "confirmed": 36,
+    "overridden": 12,
+    "lowConfidence": 19,
+    "inputTokens": 78239,
+    "outputTokens": 0,
+    "neuronsToday": 270.31574499999994,
+    "dailyBudget": 9000,
+    "resetsAt": "2026-12-04T00:00:00+00:00",
+    "lastLatencyMs": 564,
+    "lastError": null,
+    "lastOkAt": "2026-12-03T08:05:20.944340500+00:00"
+  },
+  "modeRestoredTo": "off",
+  "failures": [
+    {
+      "id": "T02",
+      "message": "The mixer grinder I got is dead on arrival, the motor does not start at all.",
+      "expected": "complaints/quality",
+      "got": "other/unclassified",
+      "decidedBy": "rules",
+      "review": true,
+      "note": "Cloudflare unsure (53%) — kept the rules result"
+    },
+    {
+      "id": "T07",
+      "message": "I returned the shoes two weeks ago and I am still waiting for my refund.",
+      "expected": "complaints/refund",
+      "got": "payments/refund",
+      "decidedBy": "ai",
+      "review": true,
+      "note": "Cloudflare moved this from Other to Payments · Refund status (64%)"
+    },
+    {
+      "id": "T12",
+      "message": "I am extremely angry. This is the third time my order is late and nobody responds. I will complain to the consumer court.",
+      "expected": "complaints/delivery",
+      "got": "complaints/other",
+      "decidedBy": "rules",
+      "review": true,
+      "note": "Cloudflare disagreed (80%) but the rules were more confident — kept the rules result, flagged for review"
+    },
+    {
+      "id": "T13",
+      "message": "I was billed ₹2,499 but the price on the site was ₹1,999.",
+      "expected": "complaints/billing",
+      "got": "other/unclassified",
+      "decidedBy": "rules",
+      "review": true,
+      "note": "Cloudflare unsure (33%) — kept the rules result"
+    },
+    {
+      "id": "T25",
+      "message": "I received the same invoice twice, which one is valid?",
+      "expected": "receipts/duplicate",
+      "got": "receipts/invoice_request",
+      "decidedBy": "rules",
+      "review": true,
+      "note": "Cloudflare disagreed (64%) but the rules were more confident — kept the rules result, flagged for review"
+    },
+    {
+      "id": "T38",
+      "message": "Refund of ₹2,327 for my cancelled order has not come yet.",
+      "expected": "complaints/refund;payments/refund",
+      "got": "complaints/cancellation",
+      "decidedBy": "rules",
+      "review": true,
+      "note": "Cloudflare disagreed (68%) but the rules were more confident — kept the rules result, flagged for review"
+    },
+    {
+      "id": "T39",
+      "message": "Can you explain what a chargeback is? I am just curious how it works.",
+      "expected": "other/*",
+      "got": "payments/chargeback",
+      "decidedBy": "rules",
+      "review": true,
+      "note": "Cloudflare disagreed (63%) but the rules were more confident — kept the rules result, flagged for review"
+    },
+    {
+      "id": "T40",
+      "message": "My friend said the app is fraud. Is that true?",
+      "expected": "other/*",
+      "got": "payments/other",
+      "decidedBy": "rules",
+      "review": true,
+      "note": "Cloudflare disagreed (76%) but the rules were more confident — kept the rules result, flagged for review"
+    }
+  ]
+}

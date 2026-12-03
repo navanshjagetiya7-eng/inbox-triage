@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inbox Triage — One inbox, one clear flow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    /* Apply the saved text size before the first paint so the page does not jump. */
+    try {
+      var savedText = localStorage.getItem('inbox-triage.text');
+      if (savedText === 'large' || savedText === 'xlarge') document.documentElement.dataset.text = savedText;
+    } catch (error) {}
+  </script>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient__blob ambient__blob--lilac"></span>
+    <span class="ambient__blob ambient__blob--peach"></span>
+    <span class="ambient__blob ambient__blob--mint"></span>
+  </div>
+
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Inbox Triage home">
+        <span class="brand__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6h5l2 3h3l2-3h4"></path>
+            <path d="M4 12h5l2 3h3l2-3h4"></path>
+            <path d="M4 18h5l2 3h3"></path>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <strong>Inbox Triage</strong>
+          <small>Revenue inbox</small>
+        </span>
+      </a>
+
+      <nav class="topnav" aria-label="Primary navigation">
+        <button class="topnav__item is-active" type="button" data-view="flow" aria-current="page">Live flow</button>
+        <button class="topnav__item" type="button" data-view="inbox">Inbox</button>
+        <button class="topnav__item" type="button" data-view="rules">Rules &amp; AI</button>
+        <button class="topnav__item" type="button" data-view="insights">Insights</button>
+        <button class="topnav__item" type="button" data-view="suggestions">Suggestions</button>
+      </nav>
+
+      <div class="topbar__tools">
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5"></circle>
+            <path d="m16 16 4 4"></path>
+          </svg>
+          <input id="searchInput" type="search" placeholder="Search requests…" autocomplete="off" />
+        </label>
+
+        <div class="live-pill" id="streamStatus" data-state="live">
+          <span class="pulse"></span>
+          <span id="streamLabel">Live</span>
+        </div>
+
+        <button class="icon-btn icon-btn--text" id="textSizeBtn" type="button" aria-label="Text size: Normal. Press to make the text larger." title="Text size">
+          <span aria-hidden="true"><i>A</i><b>A</b></span>
+        </button>
+
+        <button class="icon-btn" id="notifyBtn" type="button" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"></path>
+            <path d="M10 20a2 2 0 0 0 4 0"></path>
+          </svg>
+          <span class="notify-dot" id="notifyDot"></span>
+        </button>
+
+        <div class="account">
+          <label class="company-switch" for="companySelect">
+            <span class="avatar avatar--account" id="companyAvatar" aria-hidden="true">AC</span>
+            <span class="company-switch__meta">
+              <small>Company</small>
+              <select id="companySelect" aria-label="Company"></select>
+            </span>
+          </label>
+          <button class="icon-btn icon-btn--sm" id="settingsBtn" type="button" aria-label="Workspace settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="view" id="view-flow" data-view="flow">
+      <section class="hero">
+        <div class="hero__copy">
+          <span class="eyebrow"><span class="eyebrow__dot"></span><span>Live triage · <span id="heroCompany">Demo company</span> · Demo data</span></span>
+          <h1>Every request,<br /><em>one clear flow.</em></h1>
+          <p>Watch each incoming email leave the shared inbox and land in the right sub-category — automatically, in real time.</p>
+        </div>
+
+        <div class="hero__side">
+          <div class="hero-stats" aria-label="Key metrics">
+            <div class="hero-stat">
+              <span>Processed</span>
+              <strong id="statTotal">0</strong>
+            </div>
+            <div class="hero-stat">
+              <span>High priority</span>
+              <strong id="statHigh">0</strong>
+            </div>
+            <div class="hero-stat">
+              <span>Needs review</span>
+              <strong id="statReview">0</strong>
+            </div>
+            <div class="hero-stat">
+              <span>Avg. confidence</span>
+              <strong id="statConfidence">0%</strong>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <button class="btn btn--primary" id="toggleBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <path d="M9 5v14M15 5v14"></path>
+              </svg>
+              <span id="toggleLabel">Pause</span>
+            </button>
+
+            <div class="speed" role="group" aria-label="Stream speed">
+              <button class="speed__btn is-active" data-speed="1" type="button">1x</button>
+              <button class="speed__btn" data-speed="2" type="button">2x</button>
+              <button class="speed__btn" data-speed="4" type="button">4x</button>
+            </div>
+
+            <button class="btn btn--accent" id="burstBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14"></path>
+              </svg>
+              Burst +5
+            </button>
+
+            <button class="btn btn--ghost" id="resetBtn" type="button">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="composer" id="composer" aria-labelledby="composerTitle">
+        <div class="composer__head">
+          <span class="eyebrow">Try it</span>
+          <h2 id="composerTitle">Type a message and see where it goes</h2>
+          <p>Write what a customer might send. It is sorted like any other email, and you get the route, the words that decided it and what happens next. It goes to <strong id="composerCompany">this company</strong>.</p>
+        </div>
+
+        <div class="composer__grid">
+          <form class="composer__form" id="composerForm" autocomplete="off" novalidate>
+            <label class="field">
+              <span>Message</span>
+              <textarea id="composerText" rows="5" maxlength="4000" placeholder="For example: I was charged twice for order ORD-482913. Please refund the extra amount."></textarea>
+            </label>
+
+            <div class="composer__examples" role="group" aria-label="Example messages">
+              <span>Or try:</span>
+              <button class="chip" type="button" data-example="I was charged twice for order ORD-482913. Please refund the extra ₹1,499 immediately.">Charged twice</button>
+              <button class="chip" type="button" data-example="My order ORD-118203 was due on Monday and the tracking has not moved. This is very late.">Late order</button>
+              <button class="chip" type="button" data-example="Please send me the GST invoice for order ORD-301234. My GSTIN is 27ABCDE1234F1Z5.">GST invoice</button>
+              <button class="chip" type="button" data-example="I can't log in to my account and the OTP never arrives.">Can't log in</button>
+              <button class="chip" type="button" data-example="Thanks for the quick delivery, great service!">Thank you</button>
+            </div>
+
+            <details class="composer__more">
+              <summary>Add a name or subject (optional)</summary>
+              <div class="field-row">
+                <label class="field">
+                  <span>Your name</span>
+                  <input id="composerName" type="text" maxlength="60" autocomplete="off" />
+                </label>
+                <label class="field">
+                  <span>Subject</span>
+                  <input id="composerSubject" type="text" maxlength="120" autocomplete="off" />
+                </label>
+              </div>
+            </details>
+
+            <div class="composer__actions">
+              <label class="toggle">
+                <input type="checkbox" id="composerPreview" />
+                <span class="toggle__track"><span class="toggle__thumb"></span></span>
+                Preview only (do not add it to the inbox)
+              </label>
+              <button class="btn btn--primary btn--lg" id="composerSend" type="submit">Route this message</button>
+            </div>
+            <p class="ai-message" id="composerMessage" role="status" aria-live="polite"></p>
+          </form>
+
+          <div class="route-box route-box--empty" id="routeBox" aria-live="polite">
+            <p>Where the message is going will appear here.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="flow-card" aria-label="Request flow">
+        <div class="flow-card__head">
+          <div class="flow-card__title">
+            <span class="eyebrow">Request flow</span>
+            <h2>From one inbox to every team.</h2>
+          </div>
+          <div class="flow-card__meta">
+            <span class="live-note" id="lastRoute"><span class="pulse pulse--sm"></span> Waiting for the first request…</span>
+            <div class="flow-legend">
+              <span><i class="dot dot--complaints"></i>Complaints</span>
+              <span><i class="dot dot--payments"></i>Payments</span>
+              <span><i class="dot dot--receipts"></i>Receipts</span>
+              <span><i class="dot dot--other"></i>Other</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-canvas" id="flowCanvas">
+          <svg class="flow-lines" id="flowLines" aria-hidden="true">
+            <defs>
+              <linearGradient id="flowGradient" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#0f9d76" />
+                <stop offset="52%" stop-color="#034f46" />
+                <stop offset="100%" stop-color="#8b6cf6" />
+              </linearGradient>
+            </defs>
+            <g id="flowLayer"></g>
+          </svg>
+
+          <aside class="flow-source" id="flowSource">
+            <div class="source-head">
+              <div>
+                <span class="eyebrow">Incoming</span>
+                <h3>Shared inbox</h3>
+              </div>
+              <span class="count-pill" id="sourceCount">0</span>
+            </div>
+
+            <div class="source-stream" id="sourceStream"></div>
+
+            <div class="source-foot">
+              <span class="pulse pulse--sm"></span>
+              All requests enter here
+            </div>
+            <span class="source-outlet" id="sourceOutlet" aria-hidden="true"></span>
+          </aside>
+
+          <div class="flow-right">
+            <div class="hub-row">
+              <span class="hub-caption hub-caption--left">One inbox</span>
+              <div class="flow-hub" id="flowHub">
+                <div class="hub__orb">
+                  <span class="hub__icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 3v4M12 17v4M3 12h4M17 12h4"></path>
+                      <path d="m6.3 6.3 2.8 2.8M14.9 14.9l2.8 2.8M17.7 6.3l-2.8 2.8M9.1 14.9l-2.8 2.8"></path>
+                      <circle cx="12" cy="12" r="2.6"></circle>
+                    </svg>
+                  </span>
+                  <strong>Triage</strong>
+                  <small>engine</small>
+                </div>
+                <span class="hub__pill" id="hubRate">Rules ready</span>
+              </div>
+              <span class="hub-caption hub-caption--right">Many routes</span>
+            </div>
+
+            <div class="flow-destinations">
+              <section class="destination" data-type="complaints">
+                <header class="destination__head" id="headComplaints">
+                  <span class="destination__icon destination__icon--complaints">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 3 2.8 20h18.4L12 3Z"></path>
+                      <path d="M12 9v5"></path>
+                      <path d="M12 17h.01"></path>
+                    </svg>
+                  </span>
+                  <div class="destination__title">
+                    <h3>Complaints</h3>
+                    <p>Issue-based routes</p>
+                  </div>
+                  <span class="count-pill" id="countComplaints">0</span>
+                </header>
+                <div class="destination__rows" id="destComplaints"></div>
+              </section>
+
+              <section class="destination" data-type="payments">
+                <header class="destination__head" id="headPayments">
+                  <span class="destination__icon destination__icon--payments">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="2.5" y="5" width="19" height="14" rx="2.6"></rect>
+                      <path d="M2.5 10h19"></path>
+                    </svg>
+                  </span>
+                  <div class="destination__title">
+                    <h3>Payments</h3>
+                    <p>Money-movement routes</p>
+                  </div>
+                  <span class="count-pill" id="countPayments">0</span>
+                </header>
+                <div class="destination__rows" id="destPayments"></div>
+              </section>
+
+              <section class="destination" data-type="receipts">
+                <header class="destination__head" id="headReceipts">
+                  <span class="destination__icon destination__icon--receipts">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M6 2.5h9l4 4V21.5H6z"></path>
+                      <path d="M15 2.5v4h4"></path>
+                      <path d="M9 12h6M9 16h6"></path>
+                    </svg>
+                  </span>
+                  <div class="destination__title">
+                    <h3>Receipts</h3>
+                    <p>Document routes</p>
+                  </div>
+                  <span class="count-pill" id="countReceipts">0</span>
+                </header>
+                <div class="destination__rows" id="destReceipts"></div>
+              </section>
+
+              <section class="destination" data-type="other">
+                <header class="destination__head" id="headOther">
+                  <span class="destination__icon destination__icon--other">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9.5"></circle>
+                      <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"></path>
+                      <path d="M12 17h.01"></path>
+                    </svg>
+                  </span>
+                  <div class="destination__title">
+                    <h3>Other</h3>
+                    <p>No clear match</p>
+                  </div>
+                  <span class="count-pill" id="countOther">0</span>
+                </header>
+                <div class="destination__rows" id="destOther"></div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="requests-section" aria-label="Latest requests">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Inbox</span>
+            <h2>Latest requests</h2>
+            <p id="resultCount">0 requests</p>
+          </div>
+
+          <div class="section-tools">
+            <button class="filter-chip" id="filterChip" type="button" hidden>
+              <span id="filterLabel"></span>
+              <span class="filter-chip__x" id="clearFilter">×</span>
+            </button>
+
+            <label class="toggle">
+              <input type="checkbox" id="reviewOnly" />
+              <span class="toggle__track"><span class="toggle__thumb"></span></span>
+              Needs review
+            </label>
+          </div>
+        </div>
+
+        <div class="request-list" id="requestList"></div>
+      </section>
+      </div>
+
+      <div class="view" id="view-inbox" data-view="inbox" hidden>
+        <section class="page-head">
+          <span class="eyebrow">Inbox</span>
+          <h1 class="page-title">All requests</h1>
+          <p id="inboxSummary">Loading…</p>
+        </section>
+
+        <section class="filter-bar" aria-label="Inbox filters">
+          <div class="lane-chips" id="inboxLanes" role="group" aria-label="Lane"></div>
+          <label class="select">
+            <span>Priority</span>
+            <select id="inboxSeverity">
+              <option value="any">Any</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </label>
+          <label class="select">
+            <span>Classified by</span>
+            <select id="inboxSource">
+              <option value="any">Anyone</option>
+              <option value="rules">Rules only</option>
+              <option value="ai">Cloudflare AI involved</option>
+            </select>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="inboxReview" />
+            <span class="toggle__track"><span class="toggle__thumb"></span></span>
+            Needs review
+          </label>
+          <button class="btn btn--ghost" id="inboxClear" type="button">Clear filters</button>
+        </section>
+
+        <div class="request-list" id="inboxList"></div>
+        <div class="load-more"><button class="btn" id="inboxMore" type="button" hidden>Show more</button></div>
+      </div>
+
+      <div class="view" id="view-rules" data-view="rules" hidden>
+        <section class="page-head">
+          <span class="eyebrow">Rules &amp; AI</span>
+          <h1 class="page-title">How requests get routed</h1>
+          <p>Keyword rules decide first, instantly and for free. When they are unsure, Cloudflare Workers AI can give a second opinion.</p>
+        </section>
+
+        <section class="ai-card" id="aiCard" aria-labelledby="aiTitle">
+          <div class="ai-card__head">
+            <span class="ai-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 .5 9.5H7Z"></path>
+              </svg>
+            </span>
+            <div>
+              <h2 id="aiTitle">Cloudflare Workers AI</h2>
+              <p>Free plan: 10,000 Neurons per day. Clef Flash uses about 4 Neurons per email.</p>
+            </div>
+            <span class="ai-pill" id="aiPill" data-state="off">Not connected</span>
+          </div>
+
+          <div class="ai-grid">
+            <form class="ai-form" id="aiForm" autocomplete="off" novalidate>
+              <label class="field">
+                <span>Account ID</span>
+                <input id="aiAccount" name="accountId" type="text" spellcheck="false" placeholder="32-character account id" autocomplete="off" />
+              </label>
+
+              <label class="field">
+                <span>API token <small id="aiTokenHint"></small></span>
+                <input id="aiToken" name="apiToken" type="password" spellcheck="false" placeholder="Workers AI token" autocomplete="new-password" />
+              </label>
+
+              <label class="field">
+                <span>Model</span>
+                <select id="aiModel" name="model"></select>
+                <small id="aiModelNote"></small>
+              </label>
+
+              <label class="field">
+                <span>Report writer <small>(Suggestions › Write briefing with AI)</small></span>
+                <select id="aiReportModel" name="reportModel"></select>
+                <small id="aiReportModelNote"></small>
+              </label>
+
+              <fieldset class="field field--modes">
+                <legend>When to ask the AI</legend>
+                <label class="mode"><input type="radio" name="mode" value="off" /><span><strong>Off</strong><small>Rules only</small></span></label>
+                <label class="mode"><input type="radio" name="mode" value="fallback" /><span><strong>When unsure</strong><small>Other lane or low confidence</small></span></label>
+                <label class="mode"><input type="radio" name="mode" value="always" /><span><strong>Every email</strong><small>Uses the most Neurons</small></span></label>
+              </fieldset>
+
+              <div class="field-row">
+                <label class="field">
+                  <span>Minimum AI confidence <output id="aiMinConfOut">55%</output></span>
+                  <input id="aiMinConf" name="minConfidence" type="range" min="0.4" max="0.95" step="0.01" value="0.55" />
+                </label>
+                <label class="field">
+                  <span>Daily Neuron budget</span>
+                  <input id="aiBudget" name="dailyBudget" type="number" min="100" max="10000" step="100" value="9000" />
+                </label>
+              </div>
+
+              <div class="ai-actions">
+                <button class="btn btn--primary" id="aiSave" type="submit">Save settings</button>
+                <button class="btn" id="aiTest" type="button">Test connection</button>
+                <button class="btn btn--ghost" id="aiClearToken" type="button">Remove token</button>
+              </div>
+              <p class="ai-message" id="aiMessage" role="status" aria-live="polite"></p>
+              <p class="ai-help">
+                Create a token in the Cloudflare dashboard: <strong>Workers AI &rarr; Use REST API &rarr; Create a Workers AI API Token</strong>.
+                Settings are kept in memory only; put them in a <code>.env</code> file to keep them across restarts.
+                <a href="https://developers.cloudflare.com/workers-ai/get-started/rest-api/" target="_blank" rel="noopener noreferrer">Cloudflare guide</a>
+              </p>
+            </form>
+
+            <div class="ai-usage" id="aiUsage" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section class="rules-head">
+          <h2>Keyword rules</h2>
+          <p id="rulesSummary"></p>
+        </section>
+        <section class="rules-grid" id="rulesGrid"></section>
+      </div>
+
+      <div class="view" id="view-insights" data-view="insights" hidden>
+        <section class="page-head">
+          <span class="eyebrow">Insights</span>
+          <h1 class="page-title">What the inbox looks like</h1>
+          <p id="insightsSummary">Computed from the latest requests in the buffer.</p>
+        </section>
+        <section class="insight-tiles" id="insightTiles"></section>
+        <section class="insight-grid" id="insightGrid"></section>
+      </div>
+
+      <div class="view" id="view-suggestions" data-view="suggestions" hidden>
+        <section class="page-head page-head--row">
+          <div>
+            <span class="eyebrow">Suggestions</span>
+            <h1 class="page-title" id="adviceTitle">What to do next</h1>
+            <p id="adviceSummary">Each company gets its own suggestions, worked out from its own requests.</p>
+          </div>
+          <div class="page-head__actions">
+            <button class="btn" id="adviceAi" type="button">Write briefing with AI</button>
+            <a class="btn btn--primary" id="adviceDownload" href="#" download>Download report</a>
+          </div>
+        </section>
+
+        <section class="ai-report" id="aiReport" hidden aria-live="polite" aria-labelledby="aiReportTitle">
+          <header class="ai-report__head">
+            <div>
+              <span class="eyebrow">AI-written briefing</span>
+              <h2 id="aiReportTitle">Briefing</h2>
+              <p id="aiReportMeta"></p>
+            </div>
+            <div class="ai-report__actions">
+              <button class="btn btn--sm" id="aiReportCopy" type="button">Copy</button>
+              <button class="btn btn--sm" id="aiReportDownload" type="button">Download .md</button>
+              <button class="btn btn--sm" id="aiReportPrint" type="button">Save as PDF</button>
+              <button class="btn btn--sm btn--ghost" id="aiReportClose" type="button">Close</button>
+            </div>
+          </header>
+          <div class="ai-report__warn" id="aiReportWarn" role="alert" hidden></div>
+          <div class="ai-report__body" id="aiReportBody"></div>
+          <p class="ai-report__foot">AI-written text can be wrong. Only the report's figures were sent to Cloudflare, never email text. The rule-based report (Download report) stays the source of truth.</p>
+        </section>
+
+        <section class="company-cards" id="companyCards" aria-label="All companies"></section>
+
+        <section class="advice-head">
+          <h2 id="adviceHeading">Suggestions</h2>
+          <p id="adviceMeta"></p>
+        </section>
+        <section class="insight-tiles" id="adviceTiles"></section>
+
+        <section class="advice-layout">
+          <div class="advice-list" id="adviceList" aria-live="off"></div>
+
+          <div class="advice-side">
+            <article class="insight-card" id="benchCard"></article>
+
+            <article class="insight-card" id="manageCard">
+              <header>
+                <h3>Companies</h3>
+                <p>Each company has its own inbox, simulated traffic and suggestions.</p>
+              </header>
+              <form class="company-form" id="companyForm" autocomplete="off" novalidate>
+                <label class="field">
+                  <span>Company name</span>
+                  <input id="companyName" type="text" maxlength="40" placeholder="e.g. Northwind Retail" autocomplete="off" />
+                </label>
+                <label class="field">
+                  <span>Industry</span>
+                  <select id="companyProfile"></select>
+                </label>
+                <div class="ai-actions">
+                  <button class="btn btn--primary" type="submit">Add company</button>
+                  <button class="btn btn--ghost" id="companyRemove" type="button">Remove this company</button>
+                </div>
+                <p class="ai-message" id="companyMessage" role="status" aria-live="polite"></p>
+              </form>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="page-foot">
+      <span id="footerEngine">Rule-based classifier</span>
+      <span>300 email buffer · Live SSE stream</span>
+    </footer>
+  </div>
+
+  <div class="backdrop" id="backdrop"></div>
+
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerSubject" aria-hidden="true" tabindex="-1">
+    <div class="drawer__head">
+      <span class="drawer__type" id="drawerType">Complaint</span>
+      <button class="icon-btn" id="closeDrawer" type="button" aria-label="Close detail">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"></path>
+        </svg>
+      </button>
+    </div>
+
+    <h2 class="drawer__subject" id="drawerSubject"></h2>
+
+    <div class="drawer__sender">
+      <span class="avatar" id="drawerAvatar"></span>
+      <div class="drawer__who">
+        <strong id="drawerName"></strong>
+        <span id="drawerEmail"></span>
+      </div>
+      <time id="drawerTime"></time>
+    </div>
+
+    <div class="drawer__confidence">
+      <div class="drawer__confidence-top">
+        <span>Classifier confidence</span>
+        <strong id="drawerConfidence">—</strong>
+      </div>
+      <div class="confidence"><span id="drawerBar"></span></div>
+    </div>
+
+    <div class="drawer__source" id="drawerSource"></div>
+
+    <div class="drawer__body" id="drawerBody"></div>
+
+    <div class="drawer__section-title">Routing breakdown</div>
+    <div class="drawer__grid" id="drawerGrid"></div>
+
+    <div class="drawer__note" id="drawerNote"></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

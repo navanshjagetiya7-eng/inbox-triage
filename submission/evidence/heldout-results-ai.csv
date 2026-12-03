@@ -1,0 +1,43 @@
+id,kind,message,expected,lane,category,decidedBy,aiAsked,aiConfidencePct,confidencePct,review,note,laneCorrect,pass
+T01,clear,My order ORD-552201 still hasn't arrived. It was supposed to be here last Tuesday.,complaints/delivery,complaints,delivery,rules,False,,81,False,,True,True
+T02,paraphrase,"The mixer grinder I got is dead on arrival, the motor does not start at all.",complaints/quality,complaints,damaged,ai,True,58,58,True,Cloudflare moved this from Other to Complaints · Damaged item (58%),True,False
+T03,paraphrase,You sent me a blue jacket but I ordered the black one.,complaints/wrong_item,complaints,wrong_item,ai,True,94,94,False,Cloudflare moved this from Other to Complaints · Wrong item (94%),True,True
+T04,clear,The courier left my parcel with a neighbour and the box was torn and the bottle inside is broken.,complaints/damaged,complaints,damaged,rules+ai,True,94,94,False,Cloudflare agreed with the rules (94%),True,True
+T05,clear,I want to cancel my order ORD-778120 before it ships.,complaints/cancellation,complaints,cancellation,rules,False,,78,False,,True,True
+T06,clear,The delivery boy was extremely rude to my mother. Very disappointed with your staff.,complaints/service,complaints,delivery,rules,False,,78,False,,True,False
+T07,clear,I returned the shoes two weeks ago and I am still waiting for my refund.,complaints/refund,payments,refund,ai,True,64,64,True,Cloudflare moved this from Other to Payments · Refund status (64%),False,False
+T08,hinglish,"Mera order abhi tak nahi aaya, 10 din ho gaye. Please jaldi bhejo.",complaints/delivery,complaints,delivery,ai,True,95,95,False,Cloudflare moved this from Other to Complaints · Delivery & shipping (95%),True,True
+T09,clear,"I can't reset my password, the OTP SMS never comes.",complaints/account,complaints,account,rules,False,,78,False,,True,True
+T10,negation,"Don't cancel my order, I just want to change the delivery address.",other/*,other,unclassified,rules,True,50,55,True,Cloudflare unsure (50%) — kept the rules result,True,True
+T11,clear,The earphones stopped working after 3 days. I want a replacement.,complaints/quality,complaints,quality,rules,False,,78,False,,True,True
+T12,paraphrase,I am extremely angry. This is the third time my order is late and nobody responds. I will complain to the consumer court.,complaints/delivery,complaints,other,rules,False,,86,False,,True,False
+T13,paraphrase,"I was billed ₹2,499 but the price on the site was ₹1,999.",complaints/billing,other,unclassified,rules,True,54,55,True,Cloudflare unsure (54%) — kept the rules result,False,False
+T14,clear,My UPI payment of ₹899 failed but the money was deducted from my bank.,payments/failed,payments,failed,rules,True,43,76,True,Cloudflare unsure (43%) — kept the rules result,True,True
+T15,clear,"Paid via net banking 3 hours ago, order still shows payment pending.",payments/pending,payments,pending,rules+ai,True,60,76,True,Cloudflare agreed with the rules (60%),True,True
+T16,clear,Please confirm that you received my payment for ORD-120045.,payments/confirmation,payments,confirmation,rules+ai,True,75,76,True,Cloudflare agreed with the rules (75%),True,True
+T17,clear,The bank has raised a dispute on my card for the transaction on 2 Nov.,payments/chargeback,payments,chargeback,rules,False,,91,False,,True,True
+T18,clear,I was debited twice for the same order.,payments/double_charge,payments,double_charge,rules,False,,83,False,,True,True
+T19,clear,What is the status of my refund? Reference number RF-99812.,payments/refund,payments,refund,ai,True,90,90,False,Cloudflare moved this from Other to Payments · Refund status (90%),True,True
+T20,clear,COD amount was collected twice by the delivery executive.,payments/double_charge,payments,double_charge,rules,False,,83,False,,True,True
+T21,paraphrase,"Transaction failed on the app yet I got an SMS that ₹1,200 was debited.",payments/failed,payments,failed,rules,True,31,75,True,Cloudflare unsure (31%) — kept the rules result,True,True
+T22,clear,Please email me the GST invoice for order ORD-310045.,receipts/invoice_request,receipts,invoice_request,rules,False,,78,False,,True,True
+T23,clear,"My GSTIN on the invoice is wrong, please reissue it with 29ABCDE1234F1Z5.",receipts/invoice_correction,receipts,invoice_correction,rules+ai,True,95,95,False,Cloudflare agreed with the rules (95%),True,True
+T24,paraphrase,I need a receipt as proof of payment for my reimbursement claim.,receipts/payment_receipt,receipts,payment_receipt,rules+ai,True,84,84,False,Cloudflare agreed with the rules (84%),True,True
+T25,clear,"I received the same invoice twice, which one is valid?",receipts/duplicate,receipts,invoice_request,rules,True,71,78,True,"Cloudflare disagreed (71%) but the rules were more confident — kept the rules result, flagged for review",True,False
+T26,paraphrase,Can you send the credit note or refund receipt for the returned item?,receipts/refund_receipt,receipts,refund_receipt,rules,False,,83,False,,True,True
+T27,paraphrase,Need tax invoice with company name for office purchase.,receipts/invoice_request,receipts,invoice_request,rules,False,,78,False,,True,True
+T28,clear,Thank you so much for the quick help yesterday!,other/*,other,unclassified,rules+ai,True,92,92,False,Cloudflare agreed with the rules (92%),True,True
+T29,clear,Do you have this laptop bag in grey and when will it be back in stock?,other/*,other,unclassified,rules+ai,True,94,94,False,Cloudflare agreed with the rules (94%),True,True
+T30,clear,What time does your Jaipur store close on Sundays?,other/*,other,unclassified,rules+ai,True,98,98,False,Cloudflare agreed with the rules (98%),True,True
+T31,short,Hello,other/*,other,unclassified,rules+ai,True,74,74,True,Cloudflare agreed with the rules (74%),True,True
+T32,spam,"Congratulations! You have won a free iPhone, click this link now to claim your prize.",other/*,other,unclassified,rules+ai,True,88,88,False,Cloudflare agreed with the rules (88%),True,True
+T33,clear,"I love the new packaging, great job team.",other/*,other,unclassified,rules+ai,True,89,89,False,Cloudflare agreed with the rules (89%),True,True
+T34,clear,Where can I find the size chart for the running shoes?,other/*,other,unclassified,rules+ai,True,94,94,False,Cloudflare agreed with the rules (94%),True,True
+T35,multi-intent,"The parcel arrived damaged and I was also charged twice, please refund.",complaints/damaged;payments/double_charge,complaints,damaged,rules,True,38,75,True,Cloudflare unsure (38%) — kept the rules result,True,True
+T36,mixed tone,"Great product but the delivery was very late, hope it improves.",complaints/delivery,complaints,delivery,rules,False,,78,False,,True,True
+T37,negation,"I am not unhappy with the item, I just need an invoice for it.",receipts/invoice_request,receipts,invoice_request,rules,False,,78,False,,True,True
+T38,multi-intent,"Refund of ₹2,327 for my cancelled order has not come yet.",complaints/refund;payments/refund,complaints,cancellation,rules,False,,78,False,,True,False
+T39,false alarm,Can you explain what a chargeback is? I am just curious how it works.,other/*,payments,chargeback,rules,False,,91,False,,False,False
+T40,false alarm,My friend said the app is fraud. Is that true?,other/*,payments,other,rules,False,,86,False,,False,False
+T41,noise,"Wrong number, please ignore this message.",other/*,other,unclassified,rules+ai,True,89,89,False,Cloudflare agreed with the rules (89%),True,True
+T42,clear,Order ORD-100200: where is it? Tracking stuck since Friday.,complaints/delivery,complaints,delivery,ai,True,93,93,False,Cloudflare moved this from Other to Complaints · Delivery & shipping (93%),True,True

@@ -1,0 +1,157 @@
+{
+  "cases": 42,
+  "passLaneAndCategory": 29,
+  "passLane": 33,
+  "accuracyLaneAndCategory": 0.69,
+  "accuracyLane": 0.786,
+  "wrong": 13,
+  "wrongButFlaggedForReview": 7,
+  "byKind": {
+    "clear": "18/23",
+    "paraphrase": "4/8",
+    "hinglish": "0/1",
+    "negation": "2/2",
+    "short": "1/1",
+    "spam": "1/1",
+    "multi-intent": "1/2",
+    "mixed tone": "1/1",
+    "false alarm": "0/2",
+    "noise": "1/1"
+  },
+  "laneStats": {
+    "complaints": {
+      "tp": 10,
+      "fp": 0,
+      "fn": 6,
+      "precision": 1.0,
+      "recall": 0.625
+    },
+    "payments": {
+      "tp": 7,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.778,
+      "recall": 0.875
+    },
+    "receipts": {
+      "tp": 7,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "other": {
+      "tp": 9,
+      "fp": 7,
+      "fn": 2,
+      "precision": 0.562,
+      "recall": 0.818
+    }
+  },
+  "failures": [
+    {
+      "id": "T02",
+      "message": "The mixer grinder I got is dead on arrival, the motor does not start at all.",
+      "expected": "complaints/quality",
+      "got": "other/unclassified",
+      "review": true,
+      "confidencePct": 55
+    },
+    {
+      "id": "T03",
+      "message": "You sent me a blue jacket but I ordered the black one.",
+      "expected": "complaints/wrong_item",
+      "got": "other/unclassified",
+      "review": true,
+      "confidencePct": 55
+    },
+    {
+      "id": "T06",
+      "message": "The delivery boy was extremely rude to my mother. Very disappointed with your staff.",
+      "expected": "complaints/service",
+      "got": "complaints/delivery",
+      "review": false,
+      "confidencePct": 80
+    },
+    {
+      "id": "T07",
+      "message": "I returned the shoes two weeks ago and I am still waiting for my refund.",
+      "expected": "complaints/refund",
+      "got": "other/unclassified",
+      "review": true,
+      "confidencePct": 55
+    },
+    {
+      "id": "T08",
+      "message": "Mera order abhi tak nahi aaya, 10 din ho gaye. Please jaldi bhejo.",
+      "expected": "complaints/delivery",
+      "got": "other/unclassified",
+      "review": true,
+      "confidencePct": 55
+    },
+    {
+      "id": "T12",
+      "message": "I am extremely angry. This is the third time my order is late and nobody responds. I will complain to the consumer court.",
+      "expected": "complaints/delivery",
+      "got": "complaints/other",
+      "review": false,
+      "confidencePct": 85
+    },
+    {
+      "id": "T13",
+      "message": "I was billed ₹2,499 but the price on the site was ₹1,999.",
+      "expected": "complaints/billing",
+      "got": "other/unclassified",
+      "review": true,
+      "confidencePct": 55
+    },
+    {
+      "id": "T19",
+      "message": "What is the status of my refund? Reference number RF-99812.",
+      "expected": "payments/refund",
+      "got": "other/unclassified",
+      "review": true,
+      "confidencePct": 55
+    },
+    {
+      "id": "T25",
+      "message": "I received the same invoice twice, which one is valid?",
+      "expected": "receipts/duplicate",
+      "got": "receipts/invoice_request",
+      "review": false,
+      "confidencePct": 78
+    },
+    {
+      "id": "T38",
+      "message": "Refund of ₹2,327 for my cancelled order has not come yet.",
+      "expected": "complaints/refund;payments/refund",
+      "got": "complaints/cancellation",
+      "review": false,
+      "confidencePct": 78
+    },
+    {
+      "id": "T39",
+      "message": "Can you explain what a chargeback is? I am just curious how it works.",
+      "expected": "other/*",
+      "got": "payments/chargeback",
+      "review": false,
+      "confidencePct": 91
+    },
+    {
+      "id": "T40",
+      "message": "My friend said the app is fraud. Is that true?",
+      "expected": "other/*",
+      "got": "payments/other",
+      "review": false,
+      "confidencePct": 85
+    },
+    {
+      "id": "T42",
+      "message": "Order ORD-100200: where is it? Tracking stuck since Friday.",
+      "expected": "complaints/delivery",
+      "got": "other/unclassified",
+      "review": true,
+      "confidencePct": 55
+    }
+  ]
+}

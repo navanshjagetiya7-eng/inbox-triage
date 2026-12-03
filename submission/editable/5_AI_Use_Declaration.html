@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Inbox Triage: AI-use declaration</title><style>
+* { box-sizing: border-box; }
+body { margin: 0; font: 10pt/1.55 "Segoe UI", Arial, sans-serif; color: #1a1a1a; }
+.muted { color: #6a6a5e; }
+.small { font-size: 9.2pt; }
+h1, h2, h3, h4 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; color: #1a1a1a; }
+h2 { font-size: 20pt; margin: 0 0 6px; padding-top: 4px; break-before: page; color: #034f46; letter-spacing: -0.01em; }
+h2.same { break-before: auto; margin-top: 22px; }
+h3 { font-size: 13pt; margin: 18px 0 6px; break-after: avoid; }
+h4 { font-size: 11pt; margin: 12px 0 4px; break-after: avoid; color: #034f46; }
+.lead { font-size: 11pt; color: #3d3d37; margin: 4px 0 12px; }
+p { margin: 0 0 8px; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 8px; padding-left: 18px; }
+li { margin: 0 0 3px; }
+code { font: 8.6pt Consolas, monospace; background: #f3f2e5; padding: 0 3px; border-radius: 3px; word-break: break-word; }
+pre { font: 8pt/1.45 Consolas, monospace; background: #f6f5ea; border: 1px solid #e0dfd0; border-radius: 6px; padding: 8px 10px; white-space: pre-wrap; word-break: break-word; margin: 6px 0 10px; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 8.8pt; }
+th, td { border: 1px solid #d9d8ca; padding: 4px 7px; text-align: left; vertical-align: top; }
+th { background: #eef3ef; color: #034f46; font-weight: 600; }
+tr { break-inside: avoid; }
+.t-small { font-size: 8.2pt; }
+.t-tiny { font-size: 7.4pt; }
+.t-tiny td, .t-tiny th { padding: 2px 5px; }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { width: 88%; margin: 0 auto; border: 1px solid #d9d8ca; border-radius: 8px; display: block; }
+figcaption { font-size: 8.4pt; color: #5f5f57; margin-top: 4px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pair figure img { width: 100%; }
+.chart { width: 100%; height: auto; margin: 6px 0 10px; break-inside: avoid; }
+.chart--narrow { max-width: 150mm; }
+.svg-label { font: 12px "Segoe UI", Arial, sans-serif; fill: #1a1a1a; }
+.svg-small { font: 11px "Segoe UI", Arial, sans-serif; fill: #3d3d37; }
+.svg-tiny { font: 10px "Segoe UI", Arial, sans-serif; fill: #3d3d37; }
+.svg-badge { font: 700 11px "Segoe UI", Arial, sans-serif; }
+.svg-bar { font: 600 11px "Segoe UI", Arial, sans-serif; fill: #fff; }
+.svg-cap { font: 700 10.5px "Segoe UI", Arial, sans-serif; fill: #6a6a5e; letter-spacing: .08em; }
+.svg-box-title { font: 600 12.5px "Segoe UI", Arial, sans-serif; }
+.callout { border-left: 4px solid #034f46; background: #eef3ef; padding: 8px 12px; border-radius: 0 8px 8px 0; margin: 10px 0; break-inside: avoid; }
+.callout p { margin: 2px 0 0; }
+.callout--warn { border-color: #f0a73a; background: #fff6e3; }
+.callout--bad { border-color: #ff6c4c; background: #fff0eb; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 14px; }
+.stat { border: 1px solid #d9d8ca; border-radius: 10px; padding: 8px 10px; background: #fffdf5; break-inside: avoid; }
+.stat b { display: block; font: 500 19pt Georgia, serif; color: #034f46; line-height: 1.1; }
+.stat span { font-size: 8.4pt; color: #5f5f57; }
+.tag { display: inline-block; padding: 0 7px; border-radius: 99px; font-size: 7.8pt; font-weight: 700; white-space: nowrap; }
+.tag--ok { background: #dff7ee; color: #0b6b4b; }
+.tag--part { background: #fff0d4; color: #7d5205; }
+.tag--open { background: #ffe4dc; color: #a8341d; }
+.tag--na { background: #eee; color: #555; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.sig { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 18px; }
+.sig div { border-top: 1px solid #1a1a1a; padding-top: 4px; font-size: 9pt; }
+.ph { background: #fff3b0; padding: 0 3px; border-radius: 3px; }
+
+@page { size: A4; margin: 15mm 14mm 17mm 14mm; }
+@page :first { margin: 0; }
+.cover { height: 297mm; padding: 24mm 20mm 18mm; color: #fffdf5; background: radial-gradient(circle at 85% 8%, #8b6cf6 0, rgba(139,108,246,0) 38%), radial-gradient(circle at 5% 95%, #34d399 0, rgba(52,211,153,0) 32%), linear-gradient(160deg, #034f46, #02302a 70%); page-break-after: always; position: relative; }
+.cover small { letter-spacing: .22em; font-size: 9pt; text-transform: uppercase; opacity: .85; }
+.cover h1 { font: 400 40pt/1.05 Georgia, serif; color: #fffdf5; margin: 12mm 0 5mm; letter-spacing: -0.02em; }
+.cover h1 em { color: #c9f0e3; }
+.cover p { font-size: 12.5pt; max-width: 140mm; color: #e6f2ee; }
+.cover .id { position: absolute; left: 20mm; right: 20mm; bottom: 24mm; border-top: 1px solid rgba(255,253,245,.35); padding-top: 6mm; font-size: 10pt; line-height: 1.7; }
+.cover .id b { color: #c9f0e3; font-weight: 600; }
+.cover .ph { color: #1a1a1a; }
+h2 { break-before: auto !important; margin-top: 20px; }</style></head><body>
+<section class="cover">
+  <small>AI-use declaration · Agentic &amp; Generative AI Applications for Business</small>
+  <h1>Inbox <em>Triage</em><br>AI-use declaration</h1>
+  <p>Which AI tools and models were used, how, with which prompts and workflows, how their output was checked, and what the student contributed.</p>
+  <div class="id">
+    <div><b>Student</b> <span class="ph">[Student name]</span> &nbsp;·&nbsp; <b>Roll no.</b> <span class="ph">[Roll number]</span></div>
+    <div><b>Faculty</b> <span class="ph">[Faculty name]</span></div>
+    <div><b>Programme</b> PGDM 2025-27, Semester III, IILM-AHL, Jaipur</div>
+    <div><b>Date</b> 03 December 2026</div>
+  </div>
+</section>
+
+<div class="callout callout--warn"><strong>For the student to complete</strong><p>Everything below is written from the working session and the files it produced. The yellow fields and section 6 can only be completed by the student: the package does not know who they are, what they did by hand, or what they can explain in the viva. Check every statement against your own memory before signing, and paste your original prompts from your chat history where section 4 only gives paraphrases.</p></div>
+
+<h2 class="same" style="margin-top:14px">1 · Summary</h2>
+<ul>
+<li>An AI coding assistant did most of the typing: it reviewed an existing open-source application, changed its code, wrote tests and evaluation scripts, drove a browser to check the screens, and wrote the report documents.</li>
+<li>A generative-AI model (Cloudflare Workers AI) is also a <b>component of the product</b>: Clef Flash gives an optional second opinion on how an email should be routed (off by default), and a separate report writer (Llama 3.3 70B by default) can turn the rule-based figures into a short briefing on request.</li>
+<li>Claims in the reports were taken from measured output (tests, scripts, API responses, browser checks). Where something was not run or not measurable it is marked as an assumption or a limitation.</li>
+<li>No real customer or personal data was used. No secret is included in the package.</li>
+</ul>
+
+<h2>2 · Tools and models used</h2>
+<table class="t-small"><thead><tr><th>Tool or model</th><th>Provider</th><th>Role</th><th>What it saw</th></tr></thead><tbody><tr><td>Terminal coding agent (omp) running the model <b>anthropic/claude-sonnet-5-5</b> (name as reported by the tool's configuration; the student should confirm it from their own settings)</td><td>Anthropic, through the omp agent</td><td>Read and changed code, ran commands and tests, drove the browser, wrote scripts and documents</td><td>The project files and command output on the student's computer; no Cloudflare token values were written into files</td></tr><tr><td>Cloudflare Workers AI · <b>Clef Flash</b> decision model (<code>@cf/cloudflare/clef-flash</code>)</td><td>Cloudflare</td><td>Runtime component: reads one email's subject and first 1,500 characters and answers closed questions (lane, topic, tone, urgency)</td><td>Simulated or typed email text only. Cloudflare states that Workers AI does not use customer content for training; see the report, section viii</td></tr><tr><td>Cloudflare Workers AI · <b>Llama 3.3 70B</b> report writer (<code>@cf/meta/llama-3.3-70b-instruct-fp8-fast</code>, default; Llama 4 Scout is an alternative)</td><td>Cloudflare</td><td>Runtime component: writes the optional briefing from the rule-based report's aggregate figures; every number in its reply is checked against those figures</td><td>Aggregate counts, shares, suggestion headlines and checklists only. No email subject, body, name or address</td></tr><tr><td>Other Workers AI chat models (for example Llama 3.1 8B, Llama 4 Scout)</td><td>Cloudflare</td><td>Routing adapter written and unit-tested against a mock (not used in the routing evaluation); Scout was tried once as the report writer</td><td>Routing: nothing sent in practice. Briefing: aggregate figures only</td></tr><tr><td>Browser automation (Chromium)</td><td>Local tool used by the agent</td><td>Opened the app, filled forms, took screenshots, measured layout, rendered the PDFs</td><td>The local app only</td></tr><tr><td>Mock Cloudflare server (<code>mock-cloudflare.js</code>)</td><td>Written by the agent</td><td>Stands in for Cloudflare in tests, so error and budget paths can be tested without cost</td><td>Test data only</td></tr><tr><td>Python, PyMuPDF, Pillow</td><td>Open source</td><td>Evaluation scripts, report builders, page-image checks</td><td>Local files</td></tr><tr><td>Rust toolchain (cargo), Node.js</td><td>Open source</td><td>Build and test the application</td><td>Local files</td></tr></tbody></table>
+<p class="small">Libraries inside the application: axum, tokio, tokio-stream, serde, serde_json, rand, chrono, regex, tower-http, reqwest (rustls). The web page is plain HTML, CSS and JavaScript, and asks the browser to load two Google fonts (EB Garamond, Figtree); it still works offline with default fonts.</p>
+
+<h2>3 · How AI was used, by activity</h2>
+<table class="t-small"><thead><tr><th>Activity</th><th>How the AI was used</th><th>Result you can inspect</th></tr></thead><tbody><tr><td>Understanding the base project</td><td>Read the code of an existing application (<code>Kashishtanwani/inbox-triage</code>), ran it and probed its classifier</td><td>13 review findings with severity (<code>Inbox-Triage-Review-Report.pdf</code>)</td></tr><tr><td>Fixing the classifier</td><td>Rewrote matching to word boundaries, added an Other lane, separated tone from lane, fixed the plain &quot;charged twice&quot; case; wrote tests that fail on the old code</td><td><code>src/classifier.rs</code>, 12 tests</td></tr><tr><td>Adding the Cloudflare decision model</td><td>Wrote the client, the closed-question request, budget and rate limit, the merge policy and a settings screen; tested against a mock and the live service</td><td><code>src/ai.rs</code>, 14 tests; live usage counters</td></tr><tr><td>User interface</td><td>Adopted the upstream design, then built real Inbox, Rules &amp; AI and Insights screens; accessibility and responsive checks in a browser</td><td><code>public/</code>, screenshots in <code>shots/</code></td></tr><tr><td>Several companies and suggestions</td><td>Per-company simulators, a switcher, 22 evidence-based suggestion rules, a peer comparison and a Markdown report</td><td><code>src/advisor.rs</code>, 8 tests</td></tr><tr><td>AI-written briefing</td><td>Wrote the report-writer prompt, the figures-only request, the number check and the labelled download; added the screen, copy/download/save-as-PDF and tests</td><td><code>src/report_ai.rs</code>, 5 tests; briefing screen in <code>public/</code>; samples in <code>evidence/company-reports/</code></td></tr><tr><td>Message box and text size</td><td>Backend that turns a typed message into an email and explains the route; a three-size text control</td><td><code>src/message.rs</code>, 8 tests</td></tr><tr><td>Evaluation</td><td>Wrote 42 held-out messages and their expected answers <b>before</b> running; wrote runners for three configurations and four injection probes</td><td><code>evidence/</code> scripts and result files</td></tr><tr><td>Documents</td><td>Drafted and laid out the reports, appendix, slides and this declaration from the measured results; checked page images</td><td>The files in this package</td></tr></tbody></table>
+
+<h2>4 · Important prompts and workflows</h2>
+<h3>4a · The student's requests to the assistant (paraphrased in order)</h3>
+<p class="small">The originals were short messages typed in the terminal. These are paraphrases; paste the original wording from your chat history before submitting.</p>
+<table class="t-small"><thead><tr><th>#</th><th>Request (paraphrased)</th><th>What the assistant did</th></tr></thead><tbody><tr><td>1</td><td>Review the GitHub project <code>inbox-triage</code> and get it running</td><td>Cloned and ran it; reviewed code, tests and screens; produced a report with 13 findings</td></tr><tr><td>2</td><td>Fix the classifier problems</td><td>The fixes in section 3; rule tests</td></tr><tr><td>3</td><td>Connect it to Cloudflare Workers AI (credentials are in my environment)</td><td>Cloudflare client with a safe default (off), spending limit and mock tests; token values never written to a file</td></tr><tr><td>4</td><td>Do a complete pass on the interface</td><td>Real screens, accessibility fixes, mobile checks</td></tr><tr><td>5</td><td>Support several companies with their own suggestions</td><td>Registry of companies, per-company streams, 22 suggestions, comparison</td></tr><tr><td>6</td><td>Make the text larger, and add a box where I can type a message and see where it is going</td><td>Three text sizes; the message box with an explanation of every route</td></tr><tr><td>7</td><td>Write a superb report (and update the review report)</td><td>A full system report and an updated 19-page review report</td></tr><tr><td>8</td><td>Package everything in the format the faculty gave (prototype, report, appendix, presentation, declaration)</td><td>This package</td></tr><tr><td>9</td><td>Add Llama 70B or another model for a better reporting style, and ask where the PDF is</td><td>Report-writer setting (Llama 3.3 70B by default), figures-only prompt, number check, copy/download/save as PDF; rebuilt the PDFs</td></tr></tbody></table>
+<h3>4b · Prompts inside the product (written by the assistant)</h3>
+<p>The decision-model request (closed questions with options generated from the rule table), the optional chat-model system prompt and the report-writer prompt are reproduced in full in the technical appendix, sections A1 to A3, with their version history (A4 to A7). Design decisions on how the output is used: it can only choose from fixed options; it is accepted only above 55 % probability; it never overrides a more confident rule; and a confident disagreement sends the email to a person. The briefing is figures-only in, every number is checked against those figures, and the rule-based report is appended to every download.</p>
+<h3>4c · Working workflow</h3>
+<ol>
+<li>The student states a goal.</li>
+<li>The assistant reads the code and plans.</li>
+<li>The assistant edits and adds tests.</li>
+<li>After the last edit the assistant runs the checks that cover the change (tests, build, script syntax, browser or API behaviour).</li>
+<li>Failures are fixed and checked again.</li>
+<li>Results are reported with what was and was not verified.</li>
+</ol>
+
+<h2>5 · How the output was verified</h2>
+<table class="t-small"><thead><tr><th>Kind of output</th><th>Verification</th><th>Evidence</th></tr></thead><tbody><tr><td>Code behaviour</td><td>67 automated tests run after the last change; tests were written to fail on the old behaviour where a bug was fixed</td><td><code>cargo test</code>: 67 passed, 0 failed</td></tr><tr><td>Interface</td><td>Opened in a real browser at 3 text sizes and 3 widths; keyboard and accessible-name checks; hostile text; screenshots</td><td><code>shots/</code>; appendix E4</td></tr><tr><td>Routing quality</td><td>42 new messages with expected answers fixed in advance, run three ways; results stored</td><td>Rules only 29/42, rules + AI when unsure 33/42, AI on every message 34/42</td></tr><tr><td>AI safety</td><td>Four prompt-injection probes; secret scan of every file and PDF for the actual token values</td><td>No leak, no followed instruction, 0 hits</td></tr><tr><td>AI briefing</td><td>Three saved live briefings (two 70B, one Scout): five fixed sections, at most four actions, every number found in the facts; 409/429 paths tested</td><td>Samples in <code>evidence/company-reports/</code>; appendix E4</td></tr><tr><td>Numbers in the reports</td><td>Written by scripts that read the result files and the running app, not typed by hand; prices and legal references checked against their official pages</td><td>Report section xi references</td></tr><tr><td>Cost claims</td><td>Neurons per email measured from live token counts and multiplied by Cloudflare's published rates</td><td>Report section ix</td></tr><tr><td>Package</td><td>Unzipped into a new folder and started from there; page and API answered</td><td>Appendix E4</td></tr></tbody></table>
+<h3>Where the AI's work needed correcting</h3>
+<ul>
+<li><b>Optimistic accuracy:</b> the first accuracy figure (100 %) came from the system's own templates, written alongside the rules. It is still reported, but as an upper bound; the held-out figure (69.0% with rules alone) is the honest one.</li>
+<li><b>Self-authored test:</b> the held-out messages were written by the same assistant that knew the rules. This is disclosed in the report and the set was not tuned afterwards.</li>
+<li><b>Silent disagreement:</b> the evaluation showed that a confident AI disagreement was being ignored without any flag. The assistant changed the merge policy so those emails go to a person, and re-ran the evaluation.</li>
+<li><b>Briefing wording:</b> the first briefings showed clumsy phrasing (for example &quot;requests generated&quot;) and repeated the rule-based suggestion to connect Cloudflare; the prompt now forbids marketing wording and the report is always appended. The number check is disclosed as a copy check, not a truth check.</li>
+<li><b>Failed delegation:</b> an attempt to hand part of the work to a helper agent did not produce usable output; the work was done directly and checked.</li>
+<li><b>Limits stated, not hidden:</b> unflagged errors, English-only rules, a heuristic confidence score and the lack of real data are all listed in the report.</li>
+</ul>
+
+<h2>6 · The student's own contribution</h2>
+<p><b>What the session shows</b> (verify and edit):</p>
+<ul>
+<li>Chose the business problem (customer-email triage) and the base project, and decided to extend it rather than start from scratch.</li>
+<li>Directed each iteration and decided the scope: the classifier fixes, the Cloudflare integration, the redesign, the multi-company view, the larger text, the message box and the AI-written briefing.</li>
+<li>Created the Cloudflare account and API tokens and kept them in the computer's environment, outside the project files.</li>
+<li>Reviewed the running application and the reports and asked for changes.</li>
+</ul>
+<p><b>To be written by the student</b> (the package cannot know these):</p>
+<table class="t-small"><tbody>
+<tr><td style="width:34%"><b>What I wrote or changed by hand</b></td><td><span class="ph">[Describe any code, text or slides you wrote or edited yourself]</span></td></tr>
+<tr><td><b>What I tested myself</b></td><td><span class="ph">[For example: typed messages in the message box, tried the three AI modes, checked the suggestions]</span></td></tr>
+<tr><td><b>Decisions I made and why</b></td><td><span class="ph">[For example: why triage, why human review stays, why AI is off by default, which assumptions in the value case you chose]</span></td></tr>
+<tr><td><b>What I can explain without help</b></td><td><span class="ph">[For example: the merge policy, the break-even formula, the governance controls]</span></td></tr>
+</tbody></table>
+
+<h2>7 · Attribution and data</h2>
+<ul>
+<li><b>Base application:</b> <code>github.com/Kashishtanwani/inbox-triage</code>, by another author, taken as the starting point. The repository has no licence file, so reuse permission is not documented; this package credits the author and should not be published without asking them.</li>
+<li><b>Published sources used</b> (cited in the report): Cloudflare Workers AI pricing and data-usage pages; India's Digital Personal Data Protection Act 2023; NIST AI Risk Management Framework 1.0; OWASP Top 10 for LLM Applications 2025.</li>
+<li><b>Data:</b> all emails are simulated or typed by hand; names and amounts are invented. No real customer, employee or company data was processed. When the routing AI option is on, the subject and first 1,500 characters of an email go to Cloudflare; when the briefing is requested, only aggregate figures go to Cloudflare. Both were done only with simulated text.</li>
+<li><b>Secrets:</b> no token or account number is in any file of the package; <code>.env.example</code> is empty.</li>
+</ul>
+
+<h2>8 · Declaration</h2>
+<p>I declare that the work in this submission is my own responsibility. I have disclosed the AI tools and models used, how they were used, and how their output was checked, and I can explain the design, the results and the limits of this project.</p>
+<table class="t-small"><tbody>
+<tr><td style="width:50%"><b>Name</b> <span class="ph">[Student name]</span></td><td><b>Roll number</b> <span class="ph">[Roll number]</span></td></tr>
+<tr><td><b>Signature</b> <span class="ph">[Signature]</span></td><td><b>Date</b> <span class="ph">[Date]</span></td></tr>
+</tbody></table>
+</body></html>

@@ -80,6 +80,12 @@ pub struct ClassifiedEmail {
     pub review: bool,
     pub tags: Vec<String>,
     pub summary: String,
+
+    /// "rules", "ai" (the AI changed the result) or "rules+ai" (the AI confirmed it).
+    pub classified_by: String,
+    pub ai_model: Option<String>,
+    pub ai_confidence: Option<f64>,
+    pub ai_note: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -88,6 +94,7 @@ pub struct TypeCounts {
     pub complaints: u64,
     pub payments: u64,
     pub receipts: u64,
+    pub other: u64,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -97,10 +104,12 @@ pub struct Stats {
     pub complaints: u64,
     pub payments: u64,
     pub receipts: u64,
+    pub other: u64,
     pub high_severity: u64,
     pub refunds: u64,
     pub needs_review: u64,
     pub avg_confidence: u32,
+    pub ai_classified: u64,
     pub by_type: TypeCounts,
 }
 
@@ -111,9 +120,21 @@ pub struct Simulation {
     pub speed: f64,
 }
 
+/// Who an inbox belongs to. Every snapshot and stream event names its company.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CompanyInfo {
+    pub id: String,
+    pub name: String,
+    /// Key of the generator profile (`ecommerce`, `grocery`, `fintech`, `saas`).
+    pub profile: String,
+    pub industry: String,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Snapshot {
+    pub company: CompanyInfo,
     pub emails: Vec<ClassifiedEmail>,
     pub stats: Stats,
     pub simulation: Simulation,
@@ -122,8 +143,17 @@ pub struct Snapshot {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NewEmailPayload {
+    pub company_id: String,
     pub email: ClassifiedEmail,
     pub stats: Stats,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SimulationEvent {
+    pub company_id: String,
+    pub running: bool,
+    pub speed: f64,
 }
 
 #[derive(Clone, Debug, Deserialize)]

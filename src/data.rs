@@ -18,20 +18,132 @@ const CUSTOMERS: &[(&str, &str, &str, u64)] = &[
     ("c-1012", "Neha Bhatt", "neha.bhatt@example.com", 18700),
 ];
 
-const ITEMS: &[&str] = &[
-    "wireless earbuds",
-    "running shoes",
-    "coffee machine",
-    "office chair",
-    "skincare kit",
-    "mechanical keyboard",
-    "smart watch",
-    "travel backpack",
-    "protein powder",
-    "desk lamp",
-    "noise-cancelling headphones",
-    "yoga mat",
+/// How one kind of company talks to its customers: what it sells, how big the orders are,
+/// and which kinds of email dominate its inbox. Weights are relative, per template, in the
+/// same order as the template lists below (a weight of 0 removes a template).
+pub struct Profile {
+    pub key: &'static str,
+    pub industry: &'static str,
+    items: &'static [&'static str],
+    /// (weight, low, high): order-value bands in rupees.
+    bands: &'static [(u32, u64, u64)],
+    /// Relative weight of complaints, payments, receipts and other mail.
+    lane_mix: [u32; 4],
+    complaint: &'static [u32],
+    payment: &'static [u32],
+    receipt: &'static [u32],
+    other: &'static [u32],
+}
+
+// Item names avoid the classifier's trigger words (bill, wallet, card, charge, invoice ...), on purpose:
+// the template tests below run every item through the rules.
+pub static PROFILES: &[Profile] = &[
+    Profile {
+        key: "ecommerce",
+        industry: "Online store",
+        items: &[
+            "wireless earbuds",
+            "running shoes",
+            "coffee machine",
+            "office chair",
+            "skincare kit",
+            "mechanical keyboard",
+            "smart watch",
+            "travel backpack",
+            "protein powder",
+            "desk lamp",
+            "noise-cancelling headphones",
+            "yoga mat",
+        ],
+        bands: &[(18, 149, 500), (30, 500, 2000), (25, 2000, 5000), (15, 5000, 10000), (12, 10000, 46000)],
+        lane_mix: [38, 34, 20, 8],
+        complaint: &[1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        payment: &[1, 1, 1, 1, 1, 1],
+        receipt: &[1, 1, 1, 1, 1],
+        other: &[1, 1, 1],
+    },
+    Profile {
+        key: "grocery",
+        industry: "Quick-commerce grocery",
+        items: &[
+            "fresh vegetable box",
+            "milk and egg pack",
+            "atta 10 kg",
+            "snack hamper",
+            "fruit basket",
+            "cooking oil 5 L",
+            "dal and rice combo",
+            "breakfast essentials",
+        ],
+        bands: &[(55, 149, 500), (38, 500, 2000), (7, 2000, 5000)],
+        lane_mix: [55, 22, 13, 10],
+        // delivery_delay, damaged, wrong_item, billing, refund_not_received, account, service, quality, cancellation, missing_item
+        complaint: &[4, 2, 2, 0, 3, 1, 0, 1, 2, 4],
+        // failed, pending, chargeback, duplicate payment, refund processed, cod twice
+        payment: &[2, 2, 1, 1, 3, 1],
+        receipt: &[1, 1, 2, 2, 1],
+        other: &[3, 3, 1],
+    },
+    Profile {
+        key: "fintech",
+        industry: "Payments app",
+        items: &[
+            "mobile top-up",
+            "DTH pack",
+            "metro pass",
+            "insurance cover",
+            "broadband plan",
+            "gas cylinder booking",
+        ],
+        bands: &[(30, 99, 500), (35, 500, 2000), (20, 2000, 5000), (10, 5000, 10000), (5, 10000, 25000)],
+        lane_mix: [18, 62, 15, 5],
+        complaint: &[0, 0, 0, 3, 3, 5, 0, 0, 1, 0],
+        payment: &[5, 5, 2, 3, 3, 0],
+        receipt: &[2, 2, 4, 2, 1],
+        other: &[2, 1, 0],
+    },
+    Profile {
+        key: "saas",
+        industry: "Online learning (SaaS)",
+        items: &[
+            "annual plan",
+            "team licence",
+            "course bundle",
+            "exam test series",
+            "mentorship pack",
+        ],
+        bands: &[(25, 499, 2000), (35, 2000, 5000), (25, 5000, 10000), (15, 10000, 46000)],
+        lane_mix: [30, 28, 34, 8],
+        complaint: &[0, 0, 0, 2, 2, 5, 0, 1, 3, 0],
+        payment: &[3, 3, 2, 1, 3, 0],
+        receipt: &[5, 4, 2, 1, 1],
+        other: &[2, 4, 0],
+    },
 ];
+
+pub fn profile(key: &str) -> Option<&'static Profile> {
+    PROFILES.iter().find(|p| p.key == key)
+}
+
+#[cfg(test)]
+pub fn default_profile() -> &'static Profile {
+    &PROFILES[0]
+}
+
+fn weighted_index(rng: &mut ThreadRng, weights: &[u32]) -> usize {
+    let total: u32 = weights.iter().sum();
+    if total == 0 {
+        return rng.gen_range(0..weights.len());
+    }
+    let mut roll = rng.gen_range(0..total);
+    for (index, weight) in weights.iter().enumerate() {
+        if roll < *weight {
+            return index;
+        }
+        roll -= *weight;
+    }
+    weights.len() - 1
+}
 
 const METHODS: &[&str] = &[
     "UPI",
@@ -89,19 +201,10 @@ fn gstin(rng: &mut ThreadRng) -> String {
     )
 }
 
-fn random_amount(rng: &mut ThreadRng) -> u64 {
-    let r: f64 = rng.gen_range(0.0..1.0);
-    if r < 0.18 {
-        rng.gen_range(149..500)
-    } else if r < 0.48 {
-        rng.gen_range(500..2000)
-    } else if r < 0.73 {
-        rng.gen_range(2000..5000)
-    } else if r < 0.88 {
-        rng.gen_range(5000..10000)
-    } else {
-        rng.gen_range(10000..46000)
-    }
+fn random_amount(rng: &mut ThreadRng, profile: &Profile) -> u64 {
+    let weights: Vec<u32> = profile.bands.iter().map(|band| band.0).collect();
+    let (_, low, high) = profile.bands[weighted_index(rng, &weights)];
+    rng.gen_range(low..high)
 }
 
 pub fn format_inr(amount: u64) -> String {
@@ -121,7 +224,7 @@ pub fn format_inr(amount: u64) -> String {
     format!("₹{},{}", out, tail)
 }
 
-fn build_context(rng: &mut ThreadRng) -> GenCtx {
+fn build_context(rng: &mut ThreadRng, profile: &Profile) -> GenCtx {
     let (id, name, email, ltv) = CUSTOMERS[rng.gen_range(0..CUSTOMERS.len())];
     let customer = Customer {
         id: id.to_string(),
@@ -129,7 +232,7 @@ fn build_context(rng: &mut ThreadRng) -> GenCtx {
         email: email.to_string(),
         ltv,
     };
-    let amount = random_amount(rng);
+    let amount = random_amount(rng, profile);
     let order_date = (Local::now() - Duration::days(rng.gen_range(3..17)))
         .format("%d %b")
         .to_string();
@@ -140,7 +243,7 @@ fn build_context(rng: &mut ThreadRng) -> GenCtx {
         order_id: format!("ORD-{}", rng.gen_range(100000..1000000)),
         txn_id: format!("TXN{}", rng.gen_range(1_000_000_000u64..10_000_000_000u64)),
         txn_id2: format!("TXN{}", rng.gen_range(1_000_000_000u64..10_000_000_000u64)),
-        item: ITEMS[rng.gen_range(0..ITEMS.len())].to_string(),
+        item: profile.items[rng.gen_range(0..profile.items.len())].to_string(),
         method: METHODS[rng.gen_range(0..METHODS.len())].to_string(),
         gstin: gstin(rng),
         order_date,
@@ -392,6 +495,36 @@ fn t_duplicate_receipt(c: &GenCtx) -> Draft {
     )
 }
 
+fn t_thanks(c: &GenCtx) -> Draft {
+    draft(
+        "Thank you!".to_string(),
+        format!(
+            "Hi, just wanted to say thanks for the quick delivery of my {}. I love it, great service.\n\n{}",
+            c.item, c.customer.name
+        ),
+    )
+}
+
+fn t_product_question(c: &GenCtx) -> Draft {
+    draft(
+        format!("Question about {}", c.item),
+        format!(
+            "Hello, does the {} come in other colours, and is it available in the Pune store?\n\n{}",
+            c.item, c.customer.name
+        ),
+    )
+}
+
+fn t_store_hours(c: &GenCtx) -> Draft {
+    draft(
+        "Store timings".to_string(),
+        format!(
+            "Hi, what are your store timings on Sunday? I am planning to visit next week.\n\n{}",
+            c.customer.name
+        ),
+    )
+}
+
 static COMPLAINT_TEMPLATES: &[fn(&GenCtx) -> Draft] = &[
     t_delivery_delay,
     t_damaged_item,
@@ -422,22 +555,22 @@ static RECEIPT_TEMPLATES: &[fn(&GenCtx) -> Draft] = &[
     t_duplicate_receipt,
 ];
 
-fn pick_template(rng: &mut ThreadRng) -> fn(&GenCtx) -> Draft {
-    let r: f64 = rng.gen_range(0.0..1.0);
-    let bag = if r < 0.40 {
-        COMPLAINT_TEMPLATES
-    } else if r < 0.75 {
-        PAYMENT_TEMPLATES
-    } else {
-        RECEIPT_TEMPLATES
+static OTHER_TEMPLATES: &[fn(&GenCtx) -> Draft] = &[t_thanks, t_product_question, t_store_hours];
+
+fn pick_template(rng: &mut ThreadRng, profile: &Profile) -> fn(&GenCtx) -> Draft {
+    let (bag, weights) = match weighted_index(rng, &profile.lane_mix) {
+        0 => (COMPLAINT_TEMPLATES, profile.complaint),
+        1 => (PAYMENT_TEMPLATES, profile.payment),
+        2 => (RECEIPT_TEMPLATES, profile.receipt),
+        _ => (OTHER_TEMPLATES, profile.other),
     };
-    bag[rng.gen_range(0..bag.len())]
+    bag[weighted_index(rng, weights)]
 }
 
-pub fn generate_email() -> IncomingEmail {
+pub fn generate_email(profile: &Profile) -> IncomingEmail {
     let mut rng = rand::thread_rng();
-    let ctx = build_context(&mut rng);
-    let template = pick_template(&mut rng);
+    let ctx = build_context(&mut rng, profile);
+    let template = pick_template(&mut rng, profile);
     let Draft {
         subject,
         body,
@@ -471,5 +604,138 @@ pub fn generate_email() -> IncomingEmail {
             payment_status,
             refund_status,
         },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::classifier::classify;
+
+    /// Every generator template must be routed to the lane/category it was written for, whichever
+    /// company's item names and amounts it is filled with.
+    /// "Charged twice" (t_billing) is deliberately a Payments / double_charge email: the payment
+    /// rules own duplicate-charge wording, so the Billing complaint category is only reached
+    /// by complaint-type mail that mentions overcharging or a billing error.
+    fn check(bag: &[fn(&GenCtx) -> Draft], expected: &[(&str, &str)]) {
+        assert_eq!(bag.len(), expected.len());
+        let mut rng = rand::thread_rng();
+        for profile in PROFILES {
+            for (i, template) in bag.iter().enumerate() {
+                for _ in 0..100 {
+                    let ctx = build_context(&mut rng, profile);
+                    let draft = template(&ctx);
+                    let mut e = generate_email(profile);
+                    e.subject = draft.subject.clone();
+                    e.body = draft.body.clone();
+                    e.context.refund_status = draft.refund_status;
+                    e.context.payment_status = draft.payment_status;
+                    let got = classify(e);
+                    assert_eq!(
+                        (got.email_type.as_str(), got.category.as_str()),
+                        expected[i],
+                        "{} template #{i}: {} / {}",
+                        profile.key,
+                        draft.subject,
+                        draft.body
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn every_profile_has_one_weight_per_template() {
+        for p in PROFILES {
+            assert_eq!(p.complaint.len(), COMPLAINT_TEMPLATES.len(), "{}", p.key);
+            assert_eq!(p.payment.len(), PAYMENT_TEMPLATES.len(), "{}", p.key);
+            assert_eq!(p.receipt.len(), RECEIPT_TEMPLATES.len(), "{}", p.key);
+            assert_eq!(p.other.len(), OTHER_TEMPLATES.len(), "{}", p.key);
+            assert!(p.complaint.iter().chain(p.payment).chain(p.receipt).chain(p.other).any(|w| *w > 0));
+            assert!(p.bands.iter().all(|(w, lo, hi)| *w > 0 && lo < hi), "{}", p.key);
+        }
+    }
+
+    #[test]
+    fn companies_get_visibly_different_mail() {
+        let lane_shares = |key: &str| {
+            let profile = profile(key).unwrap();
+            let mut counts = [0u32; 4];
+            for _ in 0..1500 {
+                let c = classify(generate_email(profile));
+                match c.email_type.as_str() {
+                    "complaints" => counts[0] += 1,
+                    "payments" => counts[1] += 1,
+                    "receipts" => counts[2] += 1,
+                    _ => counts[3] += 1,
+                }
+            }
+            counts.map(|n| n as f64 / 1500.0)
+        };
+        let grocery = lane_shares("grocery");
+        let fintech = lane_shares("fintech");
+        assert!(grocery[0] > 0.4, "grocery is complaint-heavy: {grocery:?}");
+        assert!(fintech[1] > 0.5, "fintech is payment-heavy: {fintech:?}");
+        assert!(grocery[0] > fintech[0] + 0.2);
+    }
+
+    #[test]
+    fn complaint_templates_route_correctly() {
+        check(
+            COMPLAINT_TEMPLATES,
+            &[
+                ("complaints", "delivery"),
+                ("complaints", "damaged"),
+                ("complaints", "wrong_item"),
+                ("payments", "double_charge"),
+                ("complaints", "refund"),
+                ("complaints", "account"),
+                ("complaints", "service"),
+                ("complaints", "quality"),
+                ("complaints", "cancellation"),
+                ("complaints", "delivery"),
+            ],
+        );
+    }
+
+    #[test]
+    fn payment_templates_route_correctly() {
+        check(
+            PAYMENT_TEMPLATES,
+            &[
+                ("payments", "failed"),
+                ("payments", "pending"),
+                ("payments", "chargeback"),
+                ("payments", "double_charge"),
+                ("payments", "refund"),
+                ("payments", "double_charge"),
+            ],
+        );
+    }
+
+    #[test]
+    fn receipt_templates_route_correctly() {
+        check(
+            RECEIPT_TEMPLATES,
+            &[
+                ("receipts", "invoice_request"),
+                ("receipts", "invoice_correction"),
+                ("receipts", "payment_receipt"),
+                ("receipts", "refund_receipt"),
+                ("receipts", "duplicate"),
+            ],
+        );
+    }
+
+    #[test]
+    fn generic_mail_goes_to_other_lane() {
+        check(
+            OTHER_TEMPLATES,
+            &[
+                ("other", "unclassified"),
+                ("other", "unclassified"),
+                ("other", "unclassified"),
+            ],
+        );
     }
 }

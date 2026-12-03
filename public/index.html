@@ -8,6 +8,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <script>
+    /* Apply the saved text size before the first paint so the page does not jump. */
+    try {
+      var savedText = localStorage.getItem('inbox-triage.text');
+      if (savedText === 'large' || savedText === 'xlarge') document.documentElement.dataset.text = savedText;
+    } catch (error) {}
+  </script>
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -33,10 +40,11 @@
       </a>
 
       <nav class="topnav" aria-label="Primary navigation">
-        <button class="topnav__item is-active" type="button" data-nav="Live flow">Live flow</button>
-        <button class="topnav__item" type="button" data-nav="Inbox">Inbox</button>
-        <button class="topnav__item" type="button" data-nav="Routing rules">Rules</button>
-        <button class="topnav__item" type="button" data-nav="Insights">Insights</button>
+        <button class="topnav__item is-active" type="button" data-view="flow" aria-current="page">Live flow</button>
+        <button class="topnav__item" type="button" data-view="inbox">Inbox</button>
+        <button class="topnav__item" type="button" data-view="rules">Rules &amp; AI</button>
+        <button class="topnav__item" type="button" data-view="insights">Insights</button>
+        <button class="topnav__item" type="button" data-view="suggestions">Suggestions</button>
       </nav>
 
       <div class="topbar__tools">
@@ -53,6 +61,10 @@
           <span id="streamLabel">Live</span>
         </div>
 
+        <button class="icon-btn icon-btn--text" id="textSizeBtn" type="button" aria-label="Text size: Normal. Press to make the text larger." title="Text size">
+          <span aria-hidden="true"><i>A</i><b>A</b></span>
+        </button>
+
         <button class="icon-btn" id="notifyBtn" type="button" aria-label="Notifications">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"></path>
@@ -62,11 +74,13 @@
         </button>
 
         <div class="account">
-          <span class="avatar avatar--account" id="accountAvatar">AC</span>
-          <span class="account__meta">
-            <strong>Acme</strong>
-            <small>Owner</small>
-          </span>
+          <label class="company-switch" for="companySelect">
+            <span class="avatar avatar--account" id="companyAvatar" aria-hidden="true">AC</span>
+            <span class="company-switch__meta">
+              <small>Company</small>
+              <select id="companySelect" aria-label="Company"></select>
+            </span>
+          </label>
           <button class="icon-btn icon-btn--sm" id="settingsBtn" type="button" aria-label="Workspace settings">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="3"></circle>
@@ -78,9 +92,10 @@
     </header>
 
     <main>
+      <div class="view" id="view-flow" data-view="flow">
       <section class="hero">
         <div class="hero__copy">
-          <span class="eyebrow"><span class="eyebrow__dot"></span> Live triage · Production</span>
+          <span class="eyebrow"><span class="eyebrow__dot"></span><span>Live triage · <span id="heroCompany">Demo company</span> · Demo data</span></span>
           <h1>Every request,<br /><em>one clear flow.</em></h1>
           <p>Watch each incoming email leave the shared inbox and land in the right sub-category — automatically, in real time.</p>
         </div>
@@ -131,6 +146,60 @@
         </div>
       </section>
 
+      <section class="composer" id="composer" aria-labelledby="composerTitle">
+        <div class="composer__head">
+          <span class="eyebrow">Try it</span>
+          <h2 id="composerTitle">Type a message and see where it goes</h2>
+          <p>Write what a customer might send. It is sorted like any other email, and you get the route, the words that decided it and what happens next. It goes to <strong id="composerCompany">this company</strong>.</p>
+        </div>
+
+        <div class="composer__grid">
+          <form class="composer__form" id="composerForm" autocomplete="off" novalidate>
+            <label class="field">
+              <span>Message</span>
+              <textarea id="composerText" rows="5" maxlength="4000" placeholder="For example: I was charged twice for order ORD-482913. Please refund the extra amount."></textarea>
+            </label>
+
+            <div class="composer__examples" role="group" aria-label="Example messages">
+              <span>Or try:</span>
+              <button class="chip" type="button" data-example="I was charged twice for order ORD-482913. Please refund the extra ₹1,499 immediately.">Charged twice</button>
+              <button class="chip" type="button" data-example="My order ORD-118203 was due on Monday and the tracking has not moved. This is very late.">Late order</button>
+              <button class="chip" type="button" data-example="Please send me the GST invoice for order ORD-301234. My GSTIN is 27ABCDE1234F1Z5.">GST invoice</button>
+              <button class="chip" type="button" data-example="I can't log in to my account and the OTP never arrives.">Can't log in</button>
+              <button class="chip" type="button" data-example="Thanks for the quick delivery, great service!">Thank you</button>
+            </div>
+
+            <details class="composer__more">
+              <summary>Add a name or subject (optional)</summary>
+              <div class="field-row">
+                <label class="field">
+                  <span>Your name</span>
+                  <input id="composerName" type="text" maxlength="60" autocomplete="off" />
+                </label>
+                <label class="field">
+                  <span>Subject</span>
+                  <input id="composerSubject" type="text" maxlength="120" autocomplete="off" />
+                </label>
+              </div>
+            </details>
+
+            <div class="composer__actions">
+              <label class="toggle">
+                <input type="checkbox" id="composerPreview" />
+                <span class="toggle__track"><span class="toggle__thumb"></span></span>
+                Preview only (do not add it to the inbox)
+              </label>
+              <button class="btn btn--primary btn--lg" id="composerSend" type="submit">Route this message</button>
+            </div>
+            <p class="ai-message" id="composerMessage" role="status" aria-live="polite"></p>
+          </form>
+
+          <div class="route-box route-box--empty" id="routeBox" aria-live="polite">
+            <p>Where the message is going will appear here.</p>
+          </div>
+        </div>
+      </section>
+
       <section class="flow-card" aria-label="Request flow">
         <div class="flow-card__head">
           <div class="flow-card__title">
@@ -143,6 +212,7 @@
               <span><i class="dot dot--complaints"></i>Complaints</span>
               <span><i class="dot dot--payments"></i>Payments</span>
               <span><i class="dot dot--receipts"></i>Receipts</span>
+              <span><i class="dot dot--other"></i>Other</span>
             </div>
           </div>
         </div>
@@ -250,6 +320,24 @@
                 </header>
                 <div class="destination__rows" id="destReceipts"></div>
               </section>
+
+              <section class="destination" data-type="other">
+                <header class="destination__head" id="headOther">
+                  <span class="destination__icon destination__icon--other">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9.5"></circle>
+                      <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"></path>
+                      <path d="M12 17h.01"></path>
+                    </svg>
+                  </span>
+                  <div class="destination__title">
+                    <h3>Other</h3>
+                    <p>No clear match</p>
+                  </div>
+                  <span class="count-pill" id="countOther">0</span>
+                </header>
+                <div class="destination__rows" id="destOther"></div>
+              </section>
             </div>
           </div>
         </div>
@@ -279,17 +367,224 @@
 
         <div class="request-list" id="requestList"></div>
       </section>
+      </div>
+
+      <div class="view" id="view-inbox" data-view="inbox" hidden>
+        <section class="page-head">
+          <span class="eyebrow">Inbox</span>
+          <h1 class="page-title">All requests</h1>
+          <p id="inboxSummary">Loading…</p>
+        </section>
+
+        <section class="filter-bar" aria-label="Inbox filters">
+          <div class="lane-chips" id="inboxLanes" role="group" aria-label="Lane"></div>
+          <label class="select">
+            <span>Priority</span>
+            <select id="inboxSeverity">
+              <option value="any">Any</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </label>
+          <label class="select">
+            <span>Classified by</span>
+            <select id="inboxSource">
+              <option value="any">Anyone</option>
+              <option value="rules">Rules only</option>
+              <option value="ai">Cloudflare AI involved</option>
+            </select>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="inboxReview" />
+            <span class="toggle__track"><span class="toggle__thumb"></span></span>
+            Needs review
+          </label>
+          <button class="btn btn--ghost" id="inboxClear" type="button">Clear filters</button>
+        </section>
+
+        <div class="request-list" id="inboxList"></div>
+        <div class="load-more"><button class="btn" id="inboxMore" type="button" hidden>Show more</button></div>
+      </div>
+
+      <div class="view" id="view-rules" data-view="rules" hidden>
+        <section class="page-head">
+          <span class="eyebrow">Rules &amp; AI</span>
+          <h1 class="page-title">How requests get routed</h1>
+          <p>Keyword rules decide first, instantly and for free. When they are unsure, Cloudflare Workers AI can give a second opinion.</p>
+        </section>
+
+        <section class="ai-card" id="aiCard" aria-labelledby="aiTitle">
+          <div class="ai-card__head">
+            <span class="ai-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 .5 9.5H7Z"></path>
+              </svg>
+            </span>
+            <div>
+              <h2 id="aiTitle">Cloudflare Workers AI</h2>
+              <p>Free plan: 10,000 Neurons per day. Clef Flash uses about 4 Neurons per email.</p>
+            </div>
+            <span class="ai-pill" id="aiPill" data-state="off">Not connected</span>
+          </div>
+
+          <div class="ai-grid">
+            <form class="ai-form" id="aiForm" autocomplete="off" novalidate>
+              <label class="field">
+                <span>Account ID</span>
+                <input id="aiAccount" name="accountId" type="text" spellcheck="false" placeholder="32-character account id" autocomplete="off" />
+              </label>
+
+              <label class="field">
+                <span>API token <small id="aiTokenHint"></small></span>
+                <input id="aiToken" name="apiToken" type="password" spellcheck="false" placeholder="Workers AI token" autocomplete="new-password" />
+              </label>
+
+              <label class="field">
+                <span>Model</span>
+                <select id="aiModel" name="model"></select>
+                <small id="aiModelNote"></small>
+              </label>
+
+              <label class="field">
+                <span>Report writer <small>(Suggestions › Write briefing with AI)</small></span>
+                <select id="aiReportModel" name="reportModel"></select>
+                <small id="aiReportModelNote"></small>
+              </label>
+
+              <fieldset class="field field--modes">
+                <legend>When to ask the AI</legend>
+                <label class="mode"><input type="radio" name="mode" value="off" /><span><strong>Off</strong><small>Rules only</small></span></label>
+                <label class="mode"><input type="radio" name="mode" value="fallback" /><span><strong>When unsure</strong><small>Other lane or low confidence</small></span></label>
+                <label class="mode"><input type="radio" name="mode" value="always" /><span><strong>Every email</strong><small>Uses the most Neurons</small></span></label>
+              </fieldset>
+
+              <div class="field-row">
+                <label class="field">
+                  <span>Minimum AI confidence <output id="aiMinConfOut">55%</output></span>
+                  <input id="aiMinConf" name="minConfidence" type="range" min="0.4" max="0.95" step="0.01" value="0.55" />
+                </label>
+                <label class="field">
+                  <span>Daily Neuron budget</span>
+                  <input id="aiBudget" name="dailyBudget" type="number" min="100" max="10000" step="100" value="9000" />
+                </label>
+              </div>
+
+              <div class="ai-actions">
+                <button class="btn btn--primary" id="aiSave" type="submit">Save settings</button>
+                <button class="btn" id="aiTest" type="button">Test connection</button>
+                <button class="btn btn--ghost" id="aiClearToken" type="button">Remove token</button>
+              </div>
+              <p class="ai-message" id="aiMessage" role="status" aria-live="polite"></p>
+              <p class="ai-help">
+                Create a token in the Cloudflare dashboard: <strong>Workers AI &rarr; Use REST API &rarr; Create a Workers AI API Token</strong>.
+                Settings are kept in memory only; put them in a <code>.env</code> file to keep them across restarts.
+                <a href="https://developers.cloudflare.com/workers-ai/get-started/rest-api/" target="_blank" rel="noopener noreferrer">Cloudflare guide</a>
+              </p>
+            </form>
+
+            <div class="ai-usage" id="aiUsage" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section class="rules-head">
+          <h2>Keyword rules</h2>
+          <p id="rulesSummary"></p>
+        </section>
+        <section class="rules-grid" id="rulesGrid"></section>
+      </div>
+
+      <div class="view" id="view-insights" data-view="insights" hidden>
+        <section class="page-head">
+          <span class="eyebrow">Insights</span>
+          <h1 class="page-title">What the inbox looks like</h1>
+          <p id="insightsSummary">Computed from the latest requests in the buffer.</p>
+        </section>
+        <section class="insight-tiles" id="insightTiles"></section>
+        <section class="insight-grid" id="insightGrid"></section>
+      </div>
+
+      <div class="view" id="view-suggestions" data-view="suggestions" hidden>
+        <section class="page-head page-head--row">
+          <div>
+            <span class="eyebrow">Suggestions</span>
+            <h1 class="page-title" id="adviceTitle">What to do next</h1>
+            <p id="adviceSummary">Each company gets its own suggestions, worked out from its own requests.</p>
+          </div>
+          <div class="page-head__actions">
+            <button class="btn" id="adviceAi" type="button">Write briefing with AI</button>
+            <a class="btn btn--primary" id="adviceDownload" href="#" download>Download report</a>
+          </div>
+        </section>
+
+        <section class="ai-report" id="aiReport" hidden aria-live="polite" aria-labelledby="aiReportTitle">
+          <header class="ai-report__head">
+            <div>
+              <span class="eyebrow">AI-written briefing</span>
+              <h2 id="aiReportTitle">Briefing</h2>
+              <p id="aiReportMeta"></p>
+            </div>
+            <div class="ai-report__actions">
+              <button class="btn btn--sm" id="aiReportCopy" type="button">Copy</button>
+              <button class="btn btn--sm" id="aiReportDownload" type="button">Download .md</button>
+              <button class="btn btn--sm" id="aiReportPrint" type="button">Save as PDF</button>
+              <button class="btn btn--sm btn--ghost" id="aiReportClose" type="button">Close</button>
+            </div>
+          </header>
+          <div class="ai-report__warn" id="aiReportWarn" role="alert" hidden></div>
+          <div class="ai-report__body" id="aiReportBody"></div>
+          <p class="ai-report__foot">AI-written text can be wrong. Only the report's figures were sent to Cloudflare, never email text. The rule-based report (Download report) stays the source of truth.</p>
+        </section>
+
+        <section class="company-cards" id="companyCards" aria-label="All companies"></section>
+
+        <section class="advice-head">
+          <h2 id="adviceHeading">Suggestions</h2>
+          <p id="adviceMeta"></p>
+        </section>
+        <section class="insight-tiles" id="adviceTiles"></section>
+
+        <section class="advice-layout">
+          <div class="advice-list" id="adviceList" aria-live="off"></div>
+
+          <div class="advice-side">
+            <article class="insight-card" id="benchCard"></article>
+
+            <article class="insight-card" id="manageCard">
+              <header>
+                <h3>Companies</h3>
+                <p>Each company has its own inbox, simulated traffic and suggestions.</p>
+              </header>
+              <form class="company-form" id="companyForm" autocomplete="off" novalidate>
+                <label class="field">
+                  <span>Company name</span>
+                  <input id="companyName" type="text" maxlength="40" placeholder="e.g. Northwind Retail" autocomplete="off" />
+                </label>
+                <label class="field">
+                  <span>Industry</span>
+                  <select id="companyProfile"></select>
+                </label>
+                <div class="ai-actions">
+                  <button class="btn btn--primary" type="submit">Add company</button>
+                  <button class="btn btn--ghost" id="companyRemove" type="button">Remove this company</button>
+                </div>
+                <p class="ai-message" id="companyMessage" role="status" aria-live="polite"></p>
+              </form>
+            </article>
+          </div>
+        </section>
+      </div>
     </main>
 
     <footer class="page-foot">
-      <span>Rule-based classifier · Clef / LLM ready</span>
+      <span id="footerEngine">Rule-based classifier</span>
       <span>300 email buffer · Live SSE stream</span>
     </footer>
   </div>
 
   <div class="backdrop" id="backdrop"></div>
 
-  <aside class="drawer" id="drawer" aria-hidden="true" aria-label="Email detail">
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerSubject" aria-hidden="true" tabindex="-1">
     <div class="drawer__head">
       <span class="drawer__type" id="drawerType">Complaint</span>
       <button class="icon-btn" id="closeDrawer" type="button" aria-label="Close detail">
@@ -318,12 +613,14 @@
       <div class="confidence"><span id="drawerBar"></span></div>
     </div>
 
+    <div class="drawer__source" id="drawerSource"></div>
+
     <div class="drawer__body" id="drawerBody"></div>
 
     <div class="drawer__section-title">Routing breakdown</div>
     <div class="drawer__grid" id="drawerGrid"></div>
 
-    <div class="drawer__note">Rule-based preview. Swap in Clef / LLM keys later without changing this UI.</div>
+    <div class="drawer__note" id="drawerNote"></div>
   </aside>
 
   <div class="toast" id="toast" role="status"></div>

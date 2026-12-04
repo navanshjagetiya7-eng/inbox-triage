@@ -1,4 +1,4 @@
-FROM rust:1.85-slim AS build
+FROM rust:1.98-slim-bookworm AS build
 WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
 COPY src ./src

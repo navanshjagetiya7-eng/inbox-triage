@@ -25,5 +25,5 @@ PGDM 2025-27, Semester III, IILM-AHL Jaipur · *Agentic & Generative AI Applicat
 
 - Prototype scope: human-in-the-loop AI-assisted triage. Keyword rules decide; an optional Cloudflare Workers AI decision model (Clef Flash) gives a second opinion; it cannot act. Agentic actions are a later roadmap phase, not built.
 - Optional AI-written briefing: a separate report writer (Llama 3.3 70B) turns the figures already on screen into a short manager's briefing. It receives figures only, every number in its output is checked against those figures, and unverified numbers are labelled. It is a draft, not an action; the report uses the three saved runs (Acme, PayNest, Lumen) as its samples.
-- No real customer data; no hosted link (a local package was chosen because the brief allows it); no measured time saving.
+- No real customer data; hosted demo at <https://inbox-triage-sgrv.onrender.com> (free tier, spins down when idle); no measured time saving.
 - Held-out test (42 messages, written before running, not tuned): rules only 29/42, rules + AI when unsure 33/42, rules + AI on every message 34/42. The earlier 100 % figure comes from the system's own templates and is only an upper bound. The set is small, English-centred and was written by the same author that built the rules.

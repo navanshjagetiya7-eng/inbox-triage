@@ -1,5 +1,7 @@
 # Host it
 
+Live now: <https://inbox-triage-sgrv.onrender.com>.
+
 ## One click (Render, free)
 
 1. Open <https://render.com/deploy?repo=https://github.com/navanshjagetiya7-eng/inbox-triage>.

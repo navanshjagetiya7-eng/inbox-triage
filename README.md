@@ -7,6 +7,10 @@ with its own inbox, traffic, numbers and suggestions (see [Companies and suggest
 An optional AI-written briefing turns a company's figures into a short management summary (see
 [AI-written briefing](#ai-written-briefing)).
 
+## Live demo
+
+<https://inbox-triage-sgrv.onrender.com> — free Render instance, so the first load after inactivity can take ~50 seconds.
+
 ## Run
 
 ```bash
@@ -14,7 +18,7 @@ cargo run            # http://localhost:4000   (PORT=4001 to change)
 cargo test           # 67 tests
 ```
 
-Needs Rust 1.85 or newer (edition 2024).
+Needs Rust 1.88 or newer (edition 2024 dependency minimum).
 
 ## Screens
 

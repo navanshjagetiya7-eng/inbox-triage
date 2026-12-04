@@ -720,14 +720,15 @@ async fn main() {
         .and_then(|p| p.parse::<u16>().ok())
         .unwrap_or(4000);
 
-    let listener = match TcpListener::bind(("127.0.0.1", port)).await {
+    let host = std::env::var("HOST").unwrap_or_else(|_| "127.0.0.1".to_string());
+    let listener = match TcpListener::bind((host.as_str(), port)).await {
         Ok(listener) => listener,
         Err(error) => {
-            eprintln!("Cannot listen on port {port}: {error}. Is another copy already running? Set PORT=<number> to use another port.");
+            eprintln!("Cannot listen on {host}:{port}: {error}. Is another copy already running? Set PORT=<number> to use another port.");
             std::process::exit(1);
         }
     };
-    println!("Inbox Triage running at http://localhost:{}", port);
+    println!("Inbox Triage running at http://localhost:{port} (bound to {host})");
     if let Err(error) = axum::serve(listener, app).await {
         eprintln!("The server stopped: {error}");
         std::process::exit(1);

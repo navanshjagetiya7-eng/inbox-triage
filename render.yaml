@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: inbox-triage
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/companies
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PUBLIC_DIR
+        value: /app/public
